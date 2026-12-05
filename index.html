@@ -25,7 +25,7 @@ button.wide{width:100%;margin-top:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #login{max-width:400px;margin:9vh auto 0;text-align:center}
 #login input,#login button{width:100%;margin-top:10px}
-.logo{width:64px;height:64px;border-radius:50%;background:var(--g);margin:0 auto 8px}
+.logo{width:64px;height:64px;border-radius:50%;background:var(--g);background-size:cover;background-position:center;margin:0 auto 8px}.logo.sm{width:38px;height:38px;margin:0;flex:none;box-shadow:var(--sh)}.lp{width:96px;height:96px}
 .err{color:var(--neg);min-height:1.4em;margin:10px 0 0}
 #top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 #who{display:flex;align-items:center;gap:8px;font-weight:700}
@@ -82,7 +82,7 @@ input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--a)}
 </head><body><main>
 <div id="login"><div class="card">
 <div class="logo"></div><h1>Finanzas</h1>
-<p class="mu">Tus datos se cifran con tu contraseña y se guardan en un archivo. Sin la contraseña nadie puede leerlo, y no hay forma de recuperarla.</p>
+<p class="mu">Tus datos se cifran y se guardan en un archivo. Cada persona entra con su nombre y su propia contraseña, y no hay forma de recuperarla.</p>
 <input id="n" placeholder="Tu nombre" autocomplete="username">
 <input id="p" type="password" placeholder="Contraseña (mínimo 10 caracteres)" autocomplete="current-password">
 <button class="p" id="bo" onclick="abrir()">Abrir archivo</button>
@@ -91,7 +91,7 @@ input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--a)}
 <div id="odb" hidden style="margin-top:16px;border-top:1px solid var(--b);padding-top:6px"><small id="ods"></small><button id="odc" onclick="odCon()">Conectar con OneDrive</button><button id="odf" onclick="odPick()" hidden>Elegir archivo de OneDrive</button><small id="odx" hidden style="margin-top:10px;cursor:pointer;text-decoration:underline" onclick="odOff()">Desconectar OneDrive en este dispositivo</small></div>
 <p id="msg" class="err"></p></div></div>
 <div id="app" hidden>
-<div id="top"><div><div id="who"></div><small id="st"></small></div>
+<div id="top"><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="logo sm"></span><div><div id="who"></div><small id="st"></small></div></div>
 <span><button id="sv" class="p" onclick="save()" hidden>Guardar</button> <button class="ic2" onclick="aj()" aria-label="Ajustes">⚙</button> <button class="ic2" onclick="location.reload()" aria-label="Bloquear">⏻</button></span></div>
 <div id="view"></div></div>
 </main>
@@ -175,7 +175,7 @@ const nm=p=>D.names[p];
 const defCfg=()=>({1:{cats:['ALIMENTOS','SALUD','TRANSPORTE','SEGURO','INVERSIONES','AUTOS','ENTRETENIMIENTO','HOGAR','SERVICIOS','EDUCACION','CELULAR','DIEZMO','GASOLINA','VESTIR','HOSPEDAJE','SUSCRIPCIONES'],cards:['NU','BBVA'],limit:10000,cut:{},ded:['ISR','IMSS','Fondo de ahorro']},
  2:{cats:['ALIMENTOS','SALUD','TRANSPORTE','SEGURO','INVERSIONES','AUTOS','ENTRETENIMIENTO','HOGAR','SERVICIOS','EDUCACION','CELULAR','DIEZMO','GASOLINA','VESTIR','HOSPEDAJE','SUSCRIPCIONES'],cards:['BBVA','PLATA','DEBITO'],limit:0,cut:{},ded:['ISR','IMSS','Fondo de ahorro']}});
 
-const open_=async(t,key)=>{const f=JSON.parse(t);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(f.iv)},key,ub(f.data))))};
+const open_=async(t,key)=>{const f=JSON.parse(t);if(f.slots&&SL)SL=mergeS(SL,f.slots);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(f.iv)},key,ub(f.data))))};
 function mg(o){['acc','hist'].forEach(k=>{const s=new Set(D[k].map(x=>x.t+x.u));(o[k]||[]).forEach(x=>{if(!s.has(x.t+x.u))D[k].push(x)});D[k].sort((a,b)=>b.t.localeCompare(a.t));D[k].length=Math.min(D[k].length,500)});(o.users||[]).forEach(u=>{if(!D.users.includes(u))D.users.push(u)})}
 function setSt(t){$('#st').textContent=t;$('#sv').hidden=!dirty}
 async function save(){if(OD&&D)return odQ();try{if(FH)try{mg(await open_(await(await FH.getFile()).text(),KEY))}catch(e){}
@@ -191,10 +191,12 @@ function nav(){const it=[['Resumen','<span class="ni">⌂</span>','Resumen'],['p
  $('#nav').innerHTML=it.map(([k,i,l])=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${i}<em>${esc(l)}</em></button>`).join('')+`<button class="${MAS.includes(tab)?'on':''}" onclick="mas()"><span class="ni">⋯</span><em>Más</em></button>`}
 const go=k=>{cl();tab=k;render();scrollTo(0,0)};
 const mas=()=>op(`<h3>Más</h3><div class="two" style="grid-template-columns:1fr">${MAS.map(k=>`<button class="${k==tab?'p':''}" onclick="go('${k}')">${k}</button>`).join('')}</div>`);
-function render(){$('#who').innerHTML=av(USER,col(D.users.indexOf(USER)))+esc(USER);nav();
+let LG;function setLogo(u){u=u||null;if(u===LG)return;LG=u;document.querySelectorAll('.logo').forEach(e=>e.style.backgroundImage=u?`url(${u})`:'');const a=$('link[rel=apple-touch-icon]'),b=$('link[rel=icon]');if(a)a.href=u||'apple-touch-icon.png';if(b)b.href=u||'icon-192.png'}
+try{setLogo(localStorage.getItem('logo'))}catch(e){}
+function render(){if(D&&D.logo!==undefined){setLogo(D.logo);try{D.logo?localStorage.setItem('logo',D.logo):localStorage.removeItem('logo')}catch(e){}}$('#who').innerHTML=av(USER,col(D.users.indexOf(USER)))+esc(USER);nav();
  $('#fab').hidden=!['p1','p2','Ahorros','Pagos'].includes(tab);const v=$('#view');v.innerHTML=V[tab]();
  if(lt!=tab){v.classList.remove('in');void v.offsetWidth;v.classList.add('in');lt=tab}}
-const op=h=>{$('#sc').innerHTML=h;$('#sh').hidden=false},cl=()=>$('#sh').hidden=true;
+let FORCE=false;const op=h=>{$('#sc').innerHTML=h;$('#sh').hidden=false},cl=()=>{if(!FORCE)$('#sh').hidden=true};
 function fab(){op({p1:()=>formG(1),p2:()=>formG(2),Ahorros:formA,Pagos:formP}[tab]());if(tab=='Ahorros')tsel();if(tab=='Pagos')ppc()}
 function tg(el,k){const c=el.closest('.acc');c.classList.toggle('on');c.classList.contains('on')?OPEN.add(k):OPEN.delete(k)}
 const mesIn=()=>`<input class="mo" type="month" value="${mes}" onchange="mes=this.value;render()">`;
@@ -254,10 +256,10 @@ Historial(){return lst(D.hist.map(h=>`<div class="tx" style="cursor:default">${a
 Seguridad(){const L=D.acc,lm=Date.now()-30*864e5,act=D.users.filter(u=>L.some(a=>a.u==u&&!a.x&&Date.parse(a.t)>lm)),adm=D.users[0]===USER,al=alertas();
  return `<div class="hero"><small>Usuarios dados de alta</small><div class="big" style="margin-bottom:4px">${D.users.length} <span style="font-size:18px">de ${D.cap} permitidos</span></div><small>Con acceso en los últimos 30 días: ${act.length}</small></div>`
  +(al.length?`<div class="card" style="border:1.5px solid var(--neg)"><b style="color:var(--neg)">Revisa esto</b>${al.map(x=>`<small style="color:var(--t)">${x}</small>`).join('')}</div>`:`<div class="card"><b>Todo en orden</b><small>Sin usuarios de más, sin intentos con nombres desconocidos y sin dispositivos nuevos en los últimos 30 días.</small></div>`)
- +`<div class="card"><div class="row"><b>Personas con acceso</b>${adm&&D.users.length<D.cap?'<button onclick="addU()">Agregar</button>':''}</div>`+D.users.map((u,i)=>{const m=L.filter(a=>a.u==u&&!a.x);return `<div class="tx" style="cursor:default">${av(u,col(i))}<div class="gr"><b style="white-space:normal">${esc(u)}${i==0?' · administrador':''}</b><small>${m.length?'Último acceso '+fd(m[0].t):'Sin accesos'}, ${m.length} en total</small></div>${adm&&i>0?`<button onclick="delU(${i})" style="min-height:32px;padding:2px 12px">Quitar</button>`:''}</div>`}).join('')+`</div>`
+ +`<div class="card"><div class="row"><b>Personas con acceso</b>${adm&&D.users.length<D.cap?'<button onclick="addU()">Agregar</button>':''}</div>`+D.users.map((u,i)=>{const m=L.filter(a=>a.u==u&&!a.x);return `<div class="tx" style="cursor:default">${av(u,col(i))}<div class="gr"><b style="white-space:normal">${esc(u)}${i==0?' · administrador':''}</b><small>${m.length?'Último acceso '+fd(m[0].t):'Sin accesos'}, ${m.length} en total</small><small>Con ${pwSt(u)}</small></div>${adm&&i>0?`<span style="display:grid;gap:6px"><button onclick="rpw(${i})" style="min-height:32px;padding:2px 12px">Contraseña</button><button onclick="delU(${i})" style="min-height:32px;padding:2px 12px">Quitar</button></span>`:''}</div>`}).join('')+`</div>`
  +`<div class="card"><b>Últimos accesos</b>`+L.slice(0,30).map(a=>`<div class="tx" style="cursor:default">${av(a.u,col(D.users.indexOf(a.u)))}<div class="gr"><b style="white-space:normal">${esc(a.u)}${a.x?' <span style="color:var(--neg)">· bloqueado, nombre no autorizado</span>':''}${a.nv?' <span style="color:var(--neg)">· dispositivo nuevo</span>':''}</b><small>${fd(a.t)}, ${esc(a.d)}${a.f?`, ${a.f} intento${a.f>1?'s':''} fallido${a.f>1?'s':''} antes`:''}</small></div></div>`).join('')+`</div>`
- +(adm?`<div class="card"><b>Administración</b><div class="two"><button onclick="lcap()">Límite de usuarios</button><button onclick="cpw()">Cambiar contraseña</button></div></div>`:'')
- +`<small>Nombres, fechas y dispositivos viven dentro del archivo cifrado con tu contraseña. Quitar a alguien de la lista le impide entrar con la app, pero no cambia la contraseña: si crees que alguien más la conoce, cámbiala. Un intento con contraseña incorrecta no se puede escribir en el archivo, así que se cuenta en ese dispositivo y aparece en el siguiente acceso correcto desde él.</small>`},
+ +`<div class="card"><b>Contraseñas</b><small>Cada persona entra con su nombre y su propia contraseña.${adm?' Si alguien olvida la suya, ponle una temporal con el botón Contraseña.':''}</small><div class="two"><button onclick="cpw()">Cambiar mi contraseña</button>${adm?'<button onclick="lcap()">Límite de usuarios</button>':''}</div></div>`
+ +`<small>Nombres, fechas y dispositivos viven dentro del archivo cifrado con tu contraseña. Cada contraseña abre solo la entrada de su dueño, y quitar a alguien borra la suya del archivo. Un intento con contraseña incorrecta no se puede escribir en el archivo, así que se cuenta en ese dispositivo y aparece en el siguiente acceso correcto desde él.</small>`},
 Avisos(){const E=eventos(30),perm='Notification'in window?Notification.permission:'no',ios=/iPhone|iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  return `<div class="hero"><small>Fechas en los próximos 30 días</small><div class="big" style="margin-bottom:4px">${E.length}</div><small>Pagos pendientes, pagos de tarjeta y cortes de tarjeta de crédito</small></div>`
  +`<div class="card"><b>Avisos en este dispositivo</b><small>${perm=='granted'?'Activados. Te avisa un día antes cada vez que abres la app'+(ios?'':' y, en Android con la app instalada, también en segundo plano')+'.':perm=='denied'?'Bloqueados. Actívalos en los ajustes del navegador para este sitio.':perm=='no'?(ios&&!inst?'En iPhone y iPad primero agrega la app a la pantalla de inicio (Compartir, Agregar a inicio) y ábrela desde ahí.':'Este navegador no permite avisos.'):'Aún no están activados.'}</small>${perm=='default'?'<button class="p wide" onclick="actN()">Activar avisos</button>':''}</div>`
@@ -387,7 +389,9 @@ function rp(p,i,c2){const n=D.cfg[p].cards[i],s=(stm(p,n)||{due:[]}).due.find(x=
  op(`<h3>Registrar pago de ${esc(n)}</h3><small>Corte ${s.c}, vence ${s.due}. Estado de cuenta ${$m(s.t)}</small><div class="f">${fl('Fecha de pago',`<input id="rd" type="date" value="${hoy()}" style="width:100%">`)}${fl('Monto pagado',nI('rm',s.t))}</div><button class="p wide" onclick="svRp(${p},${i},'${c2}')">Guardar pago</button>`)}
 function svRp(p,i,c2){const n=D.cfg[p].cards[i],m=parseFloat($('#rm').value)||0;D.paid[p+'|'+n+'|'+c2]={d:$('#rd').value||hoy(),m};cl();touch(`${nm(p)}, pagó ${n} (corte ${c2}): ${$m(m)}`);render()}
 function up(p,i,c2){const n=D.cfg[p].cards[i];delete D.paid[p+'|'+n+'|'+c2];cl();touch(`${nm(p)}, deshizo el pago de ${n} (corte ${c2})`);render()}
-function aj(){op(`<h3>Ajustes</h3><small>Nombre de cada pestaña de gastos. Al importar el Excel, la app busca las hojas con estos nombres.</small><div class="f"><input id="n1" value="${esc(nm(1))}"><input id="n2" value="${esc(nm(2))}"></div><small style="margin-top:12px">Las tarjetas se agregan, editan y eliminan desde la pestaña de cada persona.</small><button class="p wide" onclick="gAj()">Guardar</button>`)}
+function aj(){op(`<h3>Ajustes</h3><small>Nombre de cada pestaña de gastos. Al importar el Excel, la app busca las hojas con estos nombres.</small><div class="f"><input id="n1" value="${esc(nm(1))}"><input id="n2" value="${esc(nm(2))}"></div><small style="margin-top:12px">Las tarjetas se agregan, editan y eliminan desde la pestaña de cada persona.</small><small style="margin-top:16px"><b>Logo de la app</b> (se ve en la entrada y arriba; tu pareja también lo ve)</small><div class="row" style="margin-top:8px;justify-content:flex-start;gap:14px"><span class="logo lp" style="margin:0;${LG?`background-image:url(${LG})`:''}"></span><div style="display:grid;gap:8px"><button onclick="logoPick()">Cambiar logo</button>${LG?'<button onclick="logoSet(null)">Quitar logo</button>':''}</div></div><button class="p wide" onclick="gAj()">Guardar</button>`)}
+function logoPick(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(im.src);logoSet(c.toDataURL('image/png'))};im.onerror=()=>alert('No pude leer esa imagen.');im.src=URL.createObjectURL(f)};i.click()}
+function logoSet(u){D.logo=u||'';cl();touch(u?'Cambió el logo':'Quitó el logo');render();aj()}
 function gAj(){const a=$('#n1').value.trim(),b=$('#n2').value.trim();if(!a||!b||a.toLowerCase()==b.toLowerCase())return;D.names={1:a,2:b};cl();touch('Renombró las pestañas a '+a+' y '+b);render()}
 
 const nd=s=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+1);return d.toLocaleDateString('sv')};
@@ -461,12 +465,35 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search);if(CID&&(q.get
  if(q.get('code')&&pk.st==q.get('state'))try{await odTk({grant_type:'authorization_code',code:q.get('code'),redirect_uri:RU,code_verifier:pk.v});if(!OD)setTimeout(odPick,300)}catch(e){msg('No se pudo conectar con OneDrive. Intenta de nuevo.')}
  else if(q.get('error'))msg('No se conectó OneDrive: '+(q.get('error_description')||q.get('error')))}odUI()});
 async function dk(pw,salt,it){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it||IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function seal(){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,enc.encode(JSON.stringify(D)));return JSON.stringify({v:2,it:IT,salt:b64(SALT),iv:b64(iv),data:b64(c)})}
-async function unseal(t,pw){const f=JSON.parse(t),it=f.it||250000;SALT=ub(f.salt);KEY=await dk(pw,SALT,it);D=await open_(t,KEY);
+// Cada persona tiene su contraseña. Los datos se cifran con una llave aleatoria (DKR);
+// el archivo guarda una copia de esa llave cifrada con la contraseña de cada persona ("slots").
+let DKR=null,FS=null,SL=null,VIA=null,HM={};
+const nh=async n=>b64(await crypto.subtle.digest('SHA-256',enc.encode(b64(FS)+':'+String(n).trim().toLowerCase())));
+const impK=r=>crypto.subtle.importKey('raw',r,'AES-GCM',false,['encrypt','decrypt']);
+async function mkSlot(h,pw,tmp){const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),w=await crypto.subtle.encrypt({name:'AES-GCM',iv},await dk(pw,s,IT),DKR);return{h,s:b64(s),it:IT,iv:b64(iv),w:b64(w),t:new Date().toISOString(),...(tmp?{tmp:1}:{})}}
+async function opSlot(x,pw){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(x.iv)},await dk(pw,ub(x.s),x.it),ub(x.w)))}
+const putSlot=x=>{SL=SL.filter(y=>y.h!=x.h);SL.push(x)};
+const delSlot=h=>{SL=SL.filter(y=>y.h!=h);SL.push({h,del:1,t:new Date().toISOString()})};
+function mergeS(a,b){const m=new Map();[...a,...b].forEach(x=>{const y=m.get(x.h);if(!y||x.t>y.t)m.set(x.h,x)});return[...m.values()]}
+const live=h=>SL&&SL.find(x=>x.h==h&&!x.del);
+async function hmap(){HM={};for(const u of D.users)HM[u]=await nh(u)}
+async function seal(){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,enc.encode(JSON.stringify(D)));return JSON.stringify({v:3,fs:b64(FS),slots:SL,iv:b64(iv),data:b64(c)})}
+async function unseal(t,pw,n){const f=JSON.parse(t);
+ if(f.slots){FS=ub(f.fs);SL=f.slots;const own=live(await nh(n)),x=own||live('*');if(!x)throw new Error('x');DKR=await opSlot(x,pw);VIA=own?(own.tmp?'tmp':'own'):'*';KEY=await impK(DKR);D=await open_(t,KEY)}
+ else{KEY=await dk(pw,ub(f.salt),f.it||250000);D=await open_(t,KEY);// archivo viejo de una sola contraseña: se convierte
+  FS=crypto.getRandomValues(new Uint8Array(16));DKR=crypto.getRandomValues(new Uint8Array(32));KEY=await impK(DKR);SL=[await mkSlot('*',pw)];VIA='*'}
  if(!D.cfg){D.cfg=defCfg();D.exp.forEach(x=>x.p=2)}D.inc=D.inc||{};if(D.inc[1]===undefined&&D.inc[2]===undefined)D.inc={1:{},2:D.inc};D.inc[1]=D.inc[1]||{};D.inc[2]=D.inc[2]||{};
  D.pay=D.pay||[];D.ing=D.ing||[];D.acc=D.acc||[];D.paid=D.paid||{};D.cap=D.cap||2;D.names=D.names||{1:'Persona 1',2:'Persona 2'};[1,2].forEach(p=>{D.cfg[p].cut=D.cfg[p].cut||{};D.cfg[p].ded=D.cfg[p].ded||['ISR','IMSS','Fondo de ahorro']});
  normC();D.sav.forEach(x=>{x.dep=x.dep||0;x.t=x.t||'inv';x.emp=x.emp||0;x.start=x.start||hoy().slice(0,7);x.mv=x.mv||{}});
- if(it<IT){SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await dk(pw,SALT,IT)}}
+}
+function forcePw(){FORCE=true;op(`<h3>Crea tu contraseña personal</h3><small>${VIA=='tmp'?'Entraste con una contraseña temporal.':'Ahora cada persona tiene su propia contraseña. La contraseña compartida deja de servir cuando las dos personas creen la suya.'} Solo tú la vas a saber y nadie puede recuperarla, así que guárdala bien.</small><div class="f"><input id="pw1" type="password" autocomplete="new-password" placeholder="Contraseña nueva (10 caracteres o más)" style="grid-column:1/-1"><input id="pw2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" style="grid-column:1/-1"></div><button class="p wide" onclick="svMy()">Guardar mi contraseña</button>`)}
+async function svMy(){const a=$('#pw1').value,b=$('#pw2').value;if(a.length<10)return alert('Usa al menos 10 caracteres. Mejor una frase larga.');if(a!=b)return alert('Las contraseñas no coinciden.');
+ const nw=VIA!='own';putSlot(await mkSlot(await nh(USER),a));VIA='own';await hmap();
+ if(live('*')&&D.users.every(u=>live(HM[u])))delSlot('*');FORCE=false;cl();touch(nw?'Creó su contraseña personal':'Cambió su contraseña');render()}
+function cpw(){op(`<h3>Cambiar mi contraseña</h3><small>Solo cambia la tuya. La de tu pareja sigue igual.</small><div class="f"><input id="pw1" type="password" autocomplete="new-password" placeholder="Contraseña nueva (10 caracteres o más)" style="grid-column:1/-1"><input id="pw2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" style="grid-column:1/-1"></div><button class="p wide" onclick="svMy()">Cambiar contraseña</button>`)}
+function rpw(i){const u=D.users[i];op(`<h3>Contraseña temporal para ${esc(u)}</h3><small>Úsala si olvidó su contraseña. Al entrar con ella, la app le pide crear una nueva.</small><div class="f"><input id="tp" type="text" autocomplete="off" placeholder="Contraseña temporal (10 caracteres o más)" style="grid-column:1/-1"></div><button class="p wide" onclick="svR(${i})">Guardar</button>`)}
+async function svR(i){const u=D.users[i],a=$('#tp').value;if(a.length<10)return alert('Usa al menos 10 caracteres.');putSlot(await mkSlot(await nh(u),a,true));HM[u]=await nh(u);cl();touch('Puso una contraseña temporal a '+u);render()}
+const pwSt=u=>{const x=live(HM[u]);return x?(x.tmp?'contraseña temporal':'contraseña propia'):live('*')?'aún usa la contraseña compartida':'sin contraseña'};
 const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('fin',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const ig=async k=>{try{const d=await idb();return await new Promise(r=>{const g=d.transaction('k').objectStore('k').get(k);g.onsuccess=()=>r(g.result);g.onerror=()=>r(null)})}catch(e){return null}};
 const ip=async(k,v)=>{try{const d=await idb();await new Promise(r=>{const t=d.transaction('k','readwrite');v==null?t.objectStore('k').delete(k):t.objectStore('k').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}};
@@ -479,26 +506,24 @@ ig('f').then(h=>{if(h&&h.kind=='file'){RH=h;rf()}});
 async function entra(n){const u=D.users.find(x=>x.toLowerCase()==n.toLowerCase()),dv=dev(),pr=D.acc.filter(a=>a.u==(u||n)&&!a.x);
  D.acc.unshift({u:u||n,t:new Date().toISOString(),d:dv,f:ff(),...(u?{}:{x:1}),...(u&&pr.length&&!pr.some(a=>a.d==dv)?{nv:1}:{})});D.acc.length=Math.min(D.acc.length,500);try{localStorage.removeItem('ff')}catch(e){}
  if(!u){const adm=D.users[0];D.hist.unshift({t:new Date().toISOString(),u:n,a:'Intento de entrar con un nombre no autorizado'});if(FH||OD)await save();D=null;KEY=null;FH=null;return msg(`«${n}» no está autorizado. Pide a ${adm} que lo agregue en Seguridad.`)}
- USER=u;touch('');show()}
+ USER=u;await hmap();touch('');show();if(VIA!='own')forcePw()}
 async function abrir(){const n=$('#n').value.trim(),p=$('#p').value;if(!n||!p)return msg('Escribe tu nombre y tu contraseña.');let t;
  if(OD&&CID){try{msg('Abriendo desde OneDrive…');t=await odLoad();msg('')}catch(e){return msg(e.message=='login'?'Tu sesión de OneDrive venció. Toca Conectar con OneDrive.':'No se pudo leer el archivo de OneDrive: '+e.message)}}
  else try{t=await pick()}catch(e){return msg('No se eligió ningún archivo.')}
- try{await unseal(t,p)}catch(e){FH=null;try{localStorage.setItem('ff',ff()+1)}catch(x){}return msg('No se pudo abrir: contraseña o archivo incorrectos.')}
+ try{await unseal(t,p,n)}catch(e){FH=null;try{localStorage.setItem('ff',ff()+1)}catch(x){}return msg('No se pudo abrir: nombre, contraseña o archivo incorrectos.')}
  BASE=JSON.stringify(D);if(FH){RH=FH;ip('f',FH)}await entra(n)}
 async function nuevo(){const n=$('#n').value.trim(),p=$('#p').value;if(!n||p.length<10)return msg('Escribe tu nombre y una contraseña de al menos 10 caracteres. Mejor una frase larga.');
  const odn=CID&&await ig('rt')&&confirm('¿Crear el archivo nuevo en tu OneDrive (carpeta principal)?');
  try{if(!odn&&window.showSaveFilePicker)FH=await showSaveFilePicker({suggestedName:'finanzas.enc.json',types:[{accept:{'application/json':['.json']}}]})}catch(e){return}
- SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await dk(p,SALT,IT);
+ FS=crypto.getRandomValues(new Uint8Array(16));DKR=crypto.getRandomValues(new Uint8Array(32));KEY=await impK(DKR);SL=[await mkSlot(await nh(n),p)];VIA='own';
  D={users:[n],cap:2,cfg:defCfg(),exp:[],inc:{1:{},2:{}},paid:{},sav:[],pay:[],ing:[],hist:[],acc:[],names:{1:'Persona 1',2:'Persona 2'}};normC();
  if(odn){try{const j=await odCreate(await seal());odSet({d:j.parentReference.driveId,i:j.id,n:j.name});ETAG=j.eTag;BASE=JSON.stringify(D)}catch(e){return msg('No se pudo crear en OneDrive: '+e.message)}}
  if(FH){RH=FH;ip('f',FH)}await entra(n)}
 function alertas(){const lm=Date.now()-30*864e5,L=D.acc.filter(a=>Date.parse(a.t)>lm),r=[],b=L.filter(a=>a.x).length,v=L.filter(a=>a.nv).length;
  if(D.users.length>D.cap)r.push(`Hay ${D.users.length} usuarios dados de alta y el límite es ${D.cap}.`);if(b)r.push(`${b} intento${b>1?'s':''} de entrar con un nombre no autorizado en los últimos 30 días.`);if(v)r.push(`${v} acceso${v>1?'s':''} desde un dispositivo nuevo en los últimos 30 días.`);return r}
 const alertCard=()=>{const a=alertas();return a.length?`<div class="card" style="border:1.5px solid var(--neg);cursor:pointer" onclick="go('Seguridad')"><b style="color:var(--neg)">Revisa Seguridad</b>${a.map(x=>`<small style="color:var(--t)">${x}</small>`).join('')}</div>`:''};
-function addU(){op(`<h3>Agregar usuario</h3><small>Escribe el nombre exacto con el que va a entrar. Solo se pueden dar de alta ${D.cap} personas.</small><div class="f"><input id="un" placeholder="Nombre" style="grid-column:1/-1"></div><button class="p wide" onclick="svU()">Agregar</button>`)}
-function svU(){const n=$('#un').value.trim();if(!n||D.users.length>=D.cap||D.users.some(x=>x.toLowerCase()==n.toLowerCase()))return;D.users.push(n);cl();touch('Dio de alta al usuario '+n);render()}
-function delU(i){const n=D.users[i];if(i>0&&confirm('¿Quitar a '+n+'? Ya no podrá entrar con ese nombre. Su historial se conserva.')){D.users.splice(i,1);touch('Quitó al usuario '+n);render()}}
+function addU(){op(`<h3>Agregar usuario</h3><small>Escribe el nombre exacto con el que va a entrar y una contraseña temporal para su primer acceso. Al entrar, la app le pide crear la suya. Solo se pueden dar de alta ${D.cap} personas.</small><div class="f"><input id="un" placeholder="Nombre" style="grid-column:1/-1"><input id="tp" type="text" autocomplete="off" placeholder="Contraseña temporal (10 caracteres o más)" style="grid-column:1/-1"></div><button class="p wide" onclick="svU()">Agregar</button>`)}
+async function svU(){const n=$('#un').value.trim(),a=$('#tp').value;if(!n||D.users.length>=D.cap||D.users.some(x=>x.toLowerCase()==n.toLowerCase()))return;if(a.length<10)return alert('Pon una contraseña temporal de al menos 10 caracteres.');putSlot(await mkSlot(await nh(n),a,true));D.users.push(n);HM[n]=await nh(n);cl();touch('Dio de alta al usuario '+n);render()}
+async function delU(i){const n=D.users[i];if(i>0&&confirm('¿Quitar a '+n+'? Se borra su contraseña del archivo y ya no podrá entrar. Su historial se conserva.')){delSlot(await nh(n));D.users.splice(i,1);touch('Quitó al usuario '+n);render()}}
 function lcap(){const v=parseInt(prompt('Máximo de usuarios permitidos',D.cap));if(v>=1&&v<=10){D.cap=v;touch('Cambió el límite de usuarios a '+v);render()}}
-function cpw(){op(`<h3>Cambiar contraseña</h3><small>Pide a tu pareja que cierre la app antes. Después tendrá que entrar con la contraseña nueva.</small><div class="f"><input id="pw1" type="password" placeholder="Contraseña nueva (10 caracteres o más)" style="grid-column:1/-1"><input id="pw2" type="password" placeholder="Repite la contraseña" style="grid-column:1/-1"></div><button class="p wide" onclick="svPw()">Cambiar contraseña</button>`)}
-async function svPw(){const a=$('#pw1').value,b=$('#pw2').value;if(a.length<10)return alert('Usa al menos 10 caracteres. Mejor una frase larga.');if(a!=b)return alert('Las contraseñas no coinciden.');SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await dk(a,SALT,IT);cl();touch('Cambió la contraseña del archivo');render()}
 </script></body></html>
