@@ -410,7 +410,7 @@ function xt(p,k){const c=D.cfg[p],[y,m]=k.split('-').map(Number),T=hoy(),rows=[]
  const ot=sum(D.exp.filter(x=>x.p==p&&x.d.startsWith(k)&&!c.cards.includes(x.t)));if(ot)rows.push({n:'Otras tarjetas',i:9,t:ot,sb:'Tarjetas eliminadas, mes calendario'});return rows}
 const IT=600000;let RH=null;
 // ===== OneDrive (Microsoft Graph). El archivo viaja cifrado; solo se descifra en este dispositivo. =====
-const CID='';// ID de aplicación (cliente) del registro en Microsoft. Vacío = OneDrive desactivado.
+const CID='4e357c53-20bc-4143-9b09-1c4500a1452c';// ID de aplicación (cliente) del registro en Microsoft. Vacío = OneDrive desactivado.
 const AU='https://login.microsoftonline.com/consumers/oauth2/v2.0',SC='Files.ReadWrite.All offline_access',GR='https://graph.microsoft.com/v1.0';
 const RU=location.origin+location.pathname.replace(/index\.html$/,'');
 let OD=null,ETAG=null,BASE=null,AT=null,ATX=0,SQ=Promise.resolve();
