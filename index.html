@@ -91,7 +91,7 @@ input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--a)}
 <div id="odb" hidden style="margin-top:16px;border-top:1px solid var(--b);padding-top:6px"><small id="ods"></small><button id="odc" onclick="odCon()">Conectar con OneDrive</button><button id="odf" onclick="odPick()" hidden>Elegir archivo de OneDrive</button><small id="odx" hidden style="margin-top:10px;cursor:pointer;text-decoration:underline" onclick="odOff()">Desconectar OneDrive en este dispositivo</small></div>
 <p id="msg" class="err"></p></div></div>
 <div id="app" hidden>
-<div id="top"><div style="display:flex;gap:10px;align-items:center;min-width:0"><span class="logo sm"></span><div><div id="who"></div><small id="st"></small></div></div>
+<div id="top"><div style="min-width:0"><div id="who"></div><small id="st"></small></div>
 <span><button id="sv" class="p" onclick="save()" hidden>Guardar</button> <button class="ic2" onclick="aj()" aria-label="Ajustes" id="bAj"></button> <button class="ic2" onclick="location.reload()" aria-label="Bloquear" id="bLk"></button></span></div>
 <div id="view"></div></div>
 </main>
@@ -209,8 +209,8 @@ function nav(){const an=lt!=tab?' an':'',it=[['Resumen',`<span class="ni">${IC.p
 const go=k=>{cl();tab=k;render();scrollTo(0,0)};
 const mas=()=>op(`<h3>Más</h3><div class="two" style="grid-template-columns:1fr">${MAS.map(k=>`<button class="${k==tab?'p':''}" onclick="go('${k}')">${k}</button>`).join('')}</div>`);
 let LG;function setLogo(u){u=u||null;if(u===LG)return;LG=u;document.querySelectorAll('.logo').forEach(e=>{e.style.backgroundImage=u?`url(${u})`:'';e.style.imageRendering=u?'auto':''});const a=$('link[rel=apple-touch-icon]'),b=$('link[rel=icon]');if(a)a.href=u||'apple-touch-icon.png';if(b)b.href=u||'icon-192.png'}
-try{setLogo(localStorage.getItem('logo'))}catch(e){}
-function render(){if(D&&D.logo!==undefined){setLogo(D.logo);try{D.logo?localStorage.setItem('logo',D.logo):localStorage.removeItem('logo')}catch(e){}}$('#who').innerHTML=av(USER,col(D.users.indexOf(USER)))+esc(USER);nav();
+try{localStorage.removeItem('logo')}catch(e){}
+function render(){$('#who').innerHTML=av(USER,col(D.users.indexOf(USER)))+esc(USER);nav();
  $('#fab').hidden=!['p1','p2','Ahorros','Pagos'].includes(tab);const v=$('#view');v.innerHTML=V[tab]();
  if(lt!=tab){v.classList.remove('in');void v.offsetWidth;v.classList.add('in');lt=tab}}
 let FORCE=false;const op=h=>{$('#sc').innerHTML=h;$('#sh').hidden=false},cl=()=>{if(!FORCE)$('#sh').hidden=true};
@@ -436,7 +436,7 @@ function rp(p,i,c2){const n=D.cfg[p].cards[i],s=(stm(p,n)||{due:[]}).due.find(x=
  op(`<h3>Registrar pago de ${esc(n)}</h3><small>Corte ${s.c}, vence ${s.due}. Estado de cuenta ${$m(s.t)}</small><div class="f">${fl('Fecha de pago',`<input id="rd" type="date" value="${hoy()}" style="width:100%">`)}${fl('Monto pagado',nI('rm',s.t))}</div><button class="p wide" onclick="svRp(${p},${i},'${c2}')">Guardar pago</button>`)}
 function svRp(p,i,c2){const n=D.cfg[p].cards[i],m=parseFloat($('#rm').value)||0;D.paid[p+'|'+n+'|'+c2]={d:$('#rd').value||hoy(),m};cl();touch(`${nm(p)}, pagó ${n} (corte ${c2}): ${$m(m)}`);render()}
 function up(p,i,c2){const n=D.cfg[p].cards[i];delete D.paid[p+'|'+n+'|'+c2];cl();touch(`${nm(p)}, deshizo el pago de ${n} (corte ${c2})`);render()}
-function aj(){op(`<h3>Ajustes</h3><small>Nombre de cada pestaña de gastos. Al importar el Excel, la app busca las hojas con estos nombres.</small><div class="f"><input id="n1" value="${esc(nm(1))}"><input id="n2" value="${esc(nm(2))}"></div><small style="margin-top:12px">Las tarjetas se agregan, editan y eliminan desde la pestaña de cada persona.</small><small style="margin-top:16px"><b>Logo de la app</b> (se ve en la entrada y arriba; tu pareja también lo ve)</small><div class="row" style="margin-top:8px;justify-content:flex-start;gap:14px"><span class="logo lp" style="margin:0;${LG?`background-image:url(${LG})`:''}"></span><div style="display:grid;gap:8px"><button onclick="logoPick()">Cambiar logo</button>${LG?'<button onclick="logoSet(null)">Quitar logo</button>':''}</div></div><button class="p wide" onclick="gAj()">Guardar</button>`)}
+function aj(){op(`<h3>Ajustes</h3><small>Nombre de cada pestaña de gastos. Al importar el Excel, la app busca las hojas con estos nombres.</small><div class="f"><input id="n1" value="${esc(nm(1))}"><input id="n2" value="${esc(nm(2))}"></div><small style="margin-top:12px">Las tarjetas se agregan, editan y eliminan desde la pestaña de cada persona.</small><button class="p wide" onclick="gAj()">Guardar</button>`)}
 function logoPick(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(im.src);logoSet(c.toDataURL('image/png'))};im.onerror=()=>alert('No pude leer esa imagen.');im.src=URL.createObjectURL(f)};i.click()}
 function logoSet(u){D.logo=u||'';cl();touch(u?'Cambió el logo':'Quitó el logo');render();aj()}
 function gAj(){const a=$('#n1').value.trim(),b=$('#n2').value.trim();if(!a||!b||a.toLowerCase()==b.toLowerCase())return;D.names={1:a,2:b};cl();touch('Renombró las pestañas a '+a+' y '+b);render()}
