@@ -1,7 +1,7 @@
 // NEMBI · © 2026 Jessica y Rodrigo. Todos los derechos reservados. Huella: NEMBI-JV-2026-7F3A9C1E
 // Funciona sin internet y avisa un día antes (Android con la app instalada).
 // Solo guarda fechas y tipo de aviso; nombres y montos quedan dentro del archivo cifrado.
-const C='nembi-v11',A=['./','./index.html','./manifest.webmanifest','./icon-192.png?v=nembi2','./icon-512.png?v=nembi2','./apple-touch-icon.png?v=nembi2','./favicon-32.png?v=nembi2','./nembi-mark.png','https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
+const C='nembi-v12',A=['./','./index.html','./manifest.webmanifest','./icon-192.png?v=nembi2','./icon-512.png?v=nembi2','./apple-touch-icon.png?v=nembi2','./favicon-32.png?v=nembi2','./nembi-mark.png','https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!='GET')return;const u=new URL(q.url);if(u.origin!=location.origin&&u.hostname!='cdnjs.cloudflare.com')return;// OneDrive y Microsoft nunca pasan por la caché
