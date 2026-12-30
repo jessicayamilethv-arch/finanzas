@@ -157,7 +157,7 @@ function writeX(wb,D){const[s1,s2,sa]=sheets(wb,D.names);
  rest.forEach(x=>{const pg=x.p.filter(y=>y.ok).reduce((a,y)=>a+y.m,0);ex.addRow([x.n,x.k,x.emp,x.tot,pg,x.tot-pg]);x.p.forEach(q=>ex.addRow(['   '+(q.c||'Pago'),q.d,'',q.m,q.ok?'pagado':'pendiente']))});
  wb.creator='NEMBI · Jessica y Rodrigo';ex.addRow([]);ex.addRow(['Generado con NEMBI · © 2026 Jessica y Rodrigo. Todos los derechos reservados.']);wb.calcProperties.fullCalcOnLoad=true}
 //CORE-END
-const VER='1.5',HUELLA='NEMBI-JV-2026-7F3A9C1E',AUTORES='Jessica y Rodrigo';
+const VER='1.6',HUELLA='NEMBI-JV-2026-7F3A9C1E',AUTORES='Jessica y Rodrigo';
 try{console.log('%cNEMBI%c  Never Ending Money Building · Construyendo juntos un futuro\n© 2026 '+AUTORES+'. Todos los derechos reservados. Huella: '+HUELLA,'font:800 22px system-ui;letter-spacing:6px;color:#43C99A','font:13px system-ui;color:#6B7883')}catch(e){}
 const $=s=>document.querySelector(s),enc=new TextEncoder(),dec=new TextDecoder();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -311,6 +311,7 @@ function cmv(d){CM=addM(CM+'-01',d).slice(0,7);CR=null;render()}
 function cday(d){if(!CR||CR.b)CR={a:d,b:null};else{const[a,b]=[CR.a,d].sort();CR={a,b}}render()}
 function crng(){let a=$('#cra').value,b=$('#crb').value;if(!a||!b)return;if(b<a)[a,b]=[b,a];CR={a,b};CM=a.slice(0,7);render()}
 const NOTAS=[
+ {v:'1.6',f:'30 dic 2026',l:['Resumen más compacto: una sola gráfica de gastos por categoría con filtro Todos / por persona.','Las tarjetas ya no se repiten en el Resumen; se consultan en la pestaña de cada persona.']},
  {v:'1.5',f:'29 dic 2026',l:['Tarjetas de crédito: cada mes muestra el estado de cuenta que corta en ese mes, como en el banco (ej. corte 15 dic: del 15 nov al 14 dic, se paga el 25 dic).','La tarjeta muestra el corte, la fecha de pago y si ya está pagado, según el mes que elijas.','Los pagos de tarjeta aparecen en los movimientos de la persona (sin contarse como gasto) y puedes indicar desde qué cuenta pagaste.']},
  {v:'1.4',f:'29 dic 2026',l:['Tarjetas en una sola sección en la pestaña de cada persona: gastos según el corte, por cortar, disponible y pagos pendientes.','El calendario indica con qué tarjeta se hizo cada gasto.','La tarjeta de novedades usa el logo de NEMBI.','Con 1 persona: puedes anotar de quién es cada gasto, ingreso, pago, plan, ahorro o cargo fijo.']},
  {v:'1.3',f:'29 dic 2026',l:['Ahorros tipo "Otro": plan de ahorro diario, semanal, quincenal o mensual.','Marca cada periodo como "Ahorré" o "No"; lo que no ahorraste no cuenta ni se pasa al siguiente.','Puedes cambiar el monto de un día si ahorraste más o menos.','La meta te dice cuánto necesitas por periodo para llegar a tiempo.']},
@@ -348,12 +349,15 @@ function dRec(id){const rc=D.rec.find(z=>z.id==id);if(!confirm('¿Eliminar '+rc.
 function fijCard(){const T=hoy(),L=addD(T,30),E=eventos(30).filter(x=>x.k=='fijo'),tm=(D.rec||[]).filter(r=>r.on&&r.fq!='y'&&PS().includes(r.p)).reduce((a,r)=>a+r.m,0);if(!(D.rec||[]).length)return'';
  return `<div class="card"><div class="row"><b>Cargos fijos y a meses</b><b>${$m(tm)}<small style="display:inline"> /mes</small></b></div>${E.slice(0,5).map(evRow).join('')||'<p class="mu">Nada en los próximos 30 días.</p>'}</div>`}
 const lst=(h,e)=>`<div class="card">${h||`<p class="mu">${e}</p>`}</div>`;
+let RP=0;
+function dtlU(){const ps=D.np==1?[1]:RP?[RP]:[1,2],g=ps.flatMap(p=>cyc(p,mes)),tot=sum(g),en=bycat(g);
+ return `<div class="card"><div class="row"><span><b>Gastos por categoría</b><small>${mm(mes)}, según el corte de cada tarjeta</small></span><b style="font-size:17px">${$m(tot)}</b></div>${D.np==1?'':`<div class="seg3" style="margin-top:10px">${[[0,'Todos'],[1,nm(1)],[2,nm(2)]].map(([v,l])=>`<button class="${RP==v?'on':''}" onclick="RP=${v};render()">${esc(l)}</button>`).join('')}</div>`}${en.length?donut(en,tot,'ru'):'<p class="mu">Sin gastos este mes.</p>'}</div>`}
 function dtl(p){const g=cyc(p,mes),tot=sum(g),en=bycat(g);return `<div class="card"><div class="tx" style="padding-top:0;cursor:default">${av(nm(p),col(p+1))}<div class="gr"><b>${esc(nm(p))}</b><small>Por categoría, según el corte</small></div><b>${$m(tot)}</b></div>${en.length?donut(en,tot,'r'+p):'<p class="mu">Sin gastos este mes.</p>'}</div>`}
 const V={
 Resumen(){const nx=D.pay.flatMap(p=>p.p.filter(y=>!y.ok&&y.m>0).map(y=>({...y,c:p.n}))).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5),tj=PS().map(tarj).join('');
  const hp=p=>`<div class="hp" onclick="go('p${p}')"><small>Gastos de ${esc(nm(p))}</small><b>${$m(sum(cyc(p,mes)))}</b></div>`;
  return `<div class="hero"><div class="row">${mesIn()}</div><div class="hps ${D.np==1?'one':''}">${PS().map(hp).join('')}</div><small style="margin-top:4px">Total de sus tarjetas según el corte de cada una</small><div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22)"><small>Ahorros e inversiones</small><b style="font-size:17px">${$m(totA())}</b></div></div>`
- +novCard()+alertCard()+PS().map(dtl).join('')+(tj||lst('','Agrega tus tarjetas de crédito en la pestaña de cada persona para ver aquí lo que debes pagar.'))
+ +novCard()+alertCard()+dtlU()
  +`<div class="card"><div class="row"><b>Pagos pendientes</b><b>${$m(D.pay.reduce((s,x)=>s+saldo(x),0))}</b></div>`+nx.map(y=>`<div class="tx" style="cursor:default">${avI(IC.swap,col(7))}<div class="gr"><b>${esc(y.c)}</b><small>${y.d}</small></div><b>${$m(y.m)}</b></div>`).join('')+`</div>`
  +cuentas()+prox()+fijCard()},
 p1:()=>per(1),p2:()=>per(2),
