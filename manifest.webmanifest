@@ -34,5 +34,39 @@
    "purpose": "maskable"
   }
  ],
- "description": "Finanzas en pareja. © 2026 Jessica y Rodrigo"
+ "description": "Finanzas en pareja. © 2026 Jessica y Rodrigo",
+ "shortcuts": [
+  {
+   "name": "Nuevo gasto",
+   "short_name": "Gasto",
+   "url": "./?a=gasto",
+   "icons": [
+    {
+     "src": "icon-192.png?v=nembi2",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Nuevo ingreso",
+   "short_name": "Ingreso",
+   "url": "./?a=ingreso",
+   "icons": [
+    {
+     "src": "icon-192.png?v=nembi2",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Calendario",
+   "url": "./?a=cal",
+   "icons": [
+    {
+     "src": "icon-192.png?v=nembi2",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
 }
